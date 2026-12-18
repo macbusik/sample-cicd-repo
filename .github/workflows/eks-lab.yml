@@ -1,0 +1,25 @@
+# Test końcowy etapu 1 labu eks-lab: job na runnerach ARC w klastrze EKS.
+# Tylko workflow_dispatch: repo jest publiczne, a self-hosted runnery nie
+# mogą przyjmować jobów z forków (pull_request).
+name: eks-lab-runner-test
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  hello:
+    runs-on: eks-lab
+    # Tryb kubernetes w ARC wymaga kontenera joba: hook tworzy pod "-workflow".
+    container: ubuntu:24.04
+    steps:
+      - uses: actions/checkout@v7
+      - name: gdzie jestem
+        run: |
+          echo "Hello from eks-lab (ARC, tryb kubernetes)"
+          echo "runner: $RUNNER_NAME"
+          echo "hostname: $(hostname)"
+          grep PRETTY_NAME /etc/os-release
+          df -h "$GITHUB_WORKSPACE"
